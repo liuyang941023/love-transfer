@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>爱的传递 - 纯前端版</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: #fff;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+            font-size: 18px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 18px;
+            text-align: center;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .success-msg {
+            display: none;
+            margin-top: 20px;
+            padding: 15px;
+            background: #d4edda;
+            color: #155724;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+
+        .error-msg {
+            display: none;
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8d7da;
+            color: #721c24;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+
+        .heart {
+            font-size: 60px;
+            margin-bottom: 20px;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* 已登记人数展示 */
+        .participant-count {
+            background: linear-gradient(135deg, #667eea22 0%, #764ba222 100%);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 20px;
+            color: #667eea;
+            font-size: 14px;
+        }
+
+        .participant-count strong {
+            font-size: 24px;
+            color: #764ba2;
+        }
+
+        /* 返回按钮 */
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #667eea;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        /* 成功后的感谢区域 */
+        .thank-you {
+            display: none;
+            padding: 30px 20px;
+        }
+
+        .thank-you .big-heart {
+            font-size: 80px;
+            animation: pulse 1s infinite;
+        }
+
+        .thank-you h2 {
+            color: #667eea;
+            margin: 15px 0;
+        }
+
+        .thank-you p {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        /* 清空按钮 */
+        .clear-btn {
+            margin-top: 10px;
+            padding: 8px 16px;
+            background: #dc3545;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .clear-btn:hover {
+            background: #c82333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="heart">❤️</div>
+        <h1>爱的传递</h1>
+        <p class="subtitle" id="subtitle">输入你的名字，加入抽奖池</p>
+
+        <!-- 已登记人数 -->
+        <div class="participant-count" id="participantCount">
+            已有 <strong id="countNum">0</strong> 人参与
+        </div>
+
+        <!-- 分享链接区域 -->
+        <div style="background: #f8f9ff; border: 2px dashed #667eea44; border-radius: 12px; padding: 15px; margin-bottom: 20px;">
+            <h3 style="color: #667eea; font-size: 16px; margin-bottom: 10px;">🔗 分享登记链接</h3>
+            <p style="color: #666; font-size: 14px; margin-bottom: 10px;">复制下方链接发给别人，他们点击后输入姓名即可登记：</p>
+            <input type="text" id="shareLink" readonly style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; background: #fff;" onclick="this.select()">
+            <button onclick="copyShareLink()" style="margin-top: 10px; padding: 8px 16px; background: #667eea; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-size: 14px;"> 复制链接</button>
+        </div>
+
+        <div id="manualForm">
+            <div class="input-group">
+                <label for="nameInput">你的姓名</label>
+                <input type="text" id="nameInput" placeholder="请输入姓名" autofocus>
+            </div>
+
+            <button class="btn" onclick="register()">提交</button>
+        </div>
+
+        <div id="autoStatus" style="display: none; margin-top: 20px;">
+            <div class="heart">⏳</div>
+            <p style="font-size: 18px; color: #667eea; margin-top: 10px;">正在自动登记中...</p>
+        </div>
+
+        <!-- 感谢区域 -->
+        <div class="thank-you" id="thankYou">
+            <div class="big-heart">🎉</div>
+            <h2>登记成功！</h2>
+            <p>感谢你的参与，祝你好运~</p>
+            <div class="participant-count" style="margin-top: 10px;">
+                已有 <strong id="thankCountNum">0</strong> 人参与
+            </div>
+            <a href="javascript:location.reload()" class="back-link"> 再登记一位</a>
+            <br>
+            <button class="clear-btn" onclick="clearAllData()">🗑️ 清空所有数据</button>
+        </div>
+
+        <div class="success-msg" id="successMsg">
+            ✅ 登记成功！等待抽奖结果~
+        </div>
+
+        <div class="error-msg" id="errorMsg">
+            ❌ 登记失败，请重试
+        </div>
+    </div>
+
+    <script>
+        // 获取 URL 参数
+        function getUrlParam(name) {
+            const params = new URLSearchParams(window.location.search);
+            return params.get(name);
+        }
+
+        // 从 localStorage 获取参与者列表
+        function getParticipants() {
+            const data = localStorage.getItem('loveTransferParticipants');
+            return data ? JSON.parse(data) : [];
+        }
+
+        // 保存参与者到 localStorage
+        function saveParticipant(name) {
+            const participants = getParticipants();
+            if (!participants.includes(name)) {
+                participants.push(name);
+                localStorage.setItem('loveTransferParticipants', JSON.stringify(participants));
+                return true;
+            }
+            return false;
+        }
+
+        // 清空所有数据
+        function clearAllData() {
+            if (confirm('确定要清空所有参与者的数据吗？')) {
+                localStorage.removeItem('loveTransferParticipants');
+                alert('数据已清空！');
+                location.reload();
+            }
+        }
+
+        function register(nameParam) {
+            const name = nameParam || document.getElementById('nameInput').value.trim();
+
+            if (!name) {
+                alert('请输入姓名！');
+                return;
+            }
+
+            // 检查是否已存在
+            const participants = getParticipants();
+            if (participants.includes(name)) {
+                alert('该姓名已登记过！');
+                return;
+            }
+
+            // 保存到 localStorage
+            saveParticipant(name);
+
+            document.getElementById('successMsg').style.display = 'block';
+            document.getElementById('errorMsg').style.display = 'none';
+            if (document.getElementById('nameInput')) {
+                document.getElementById('nameInput').value = '';
+            }
+            // 隐藏表单，显示感谢页面
+            document.getElementById('manualForm').style.display = 'none';
+            document.getElementById('participantCount').style.display = 'none';
+            document.getElementById('thankYou').style.display = 'block';
+            // 更新人数
+            loadParticipantCount();
+        }
+
+        // 获取当前已登记人数
+        function loadParticipantCount() {
+            const count = getParticipants().length;
+            document.getElementById('countNum').textContent = count;
+            document.getElementById('thankCountNum').textContent = count;
+        }
+
+        function showError() {
+            document.getElementById('errorMsg').style.display = 'block';
+            document.getElementById('successMsg').style.display = 'none';
+
+            setTimeout(() => {
+                document.getElementById('errorMsg').style.display = 'none';
+            }, 3000);
+        }
+
+        // 生成分享链接
+        function generateShareLink() {
+            const baseUrl = window.location.href.split('?')[0];
+            document.getElementById('shareLink').value = baseUrl;
+        }
+
+        // 复制分享链接
+        function copyShareLink() {
+            const linkInput = document.getElementById('shareLink');
+            linkInput.select();
+            document.execCommand('copy');
+            alert('链接已复制到剪贴板！');
+        }
+
+        // 页面加载时检查 URL 参数
+        window.onload = function() {
+            generateShareLink();
+            loadParticipantCount();
+            const autoName = getUrlParam('name');
+            if (autoName) {
+                // 隐藏手动表单，显示自动登记状态
+                document.getElementById('manualForm').style.display = 'none';
+                document.getElementById('participantCount').style.display = 'none';
+                document.getElementById('subtitle').textContent = '扫码自动登记中...';
+                document.getElementById('autoStatus').style.display = 'block';
+                // 自动执行登记
+                register(autoName);
+            }
+        };
+
+        // 按回车键也可以提交
+        document.getElementById('nameInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                register();
+            }
+        });
+    </script>
+</body>
+</html>
